@@ -1,4 +1,12 @@
 
+/* Keep system dark mode and uncustomized branding untouched. */
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-background:"] { --background: var(--studio-background); background-color: hsl(var(--background)); }
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-text:"] { --foreground: var(--studio-text); --card-foreground: var(--studio-text); color: hsl(var(--foreground)); }
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-surface:"] { --card: var(--studio-surface); }
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-muted_text:"] { --muted-foreground: var(--studio-muted_text); }
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-accent:"] { --accent: var(--studio-accent); }
+html:not(.dark) [data-studio-template="savage-rise"][style*="--studio-border:"] { --border: var(--studio-border); }
+
 /* Studio V3: enum values only; no merchant CSS. */
 [data-studio-template][style*="--studio-font-body:"]{font-family:var(--studio-font-body),Tahoma,sans-serif}
 [data-studio-template][style*="--studio-font-heading:"] h1{font-family:var(--studio-font-heading),Tahoma,serif}

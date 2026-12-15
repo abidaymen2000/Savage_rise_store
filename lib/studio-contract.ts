@@ -10,7 +10,7 @@ export function announcementMessages(value: StudioAnnouncement | null | undefine
   return value.enabled && value.message.trim() ? [value.message.trim()] : []
 }
 export type StudioManifest = { hero_actions?: StudioHeroCapabilities; template_id: string; contract_version: number; pages: { key: string; label: string; path: string; required: boolean; hideable: boolean; legacy: boolean; sections: { key: string; label: string; fields: string[]; media_types?: string[]; poster_types?: string[]; grid?: boolean }[] }[]; fonts: {id: string; label: string; languages: string[]}[]; font_roles: string[]; grid_sizes: {id: string; label: string}[]; grid_sections: string[]; preview: {enabled: boolean; path: string}; publication: {atomic: boolean; history: boolean; restore_to_draft: boolean} }
-export type StudioDocument = { studio: StudioContent; manifest: StudioManifest; hidden_paths: string[]; revision: number; preview: boolean; preview_context?: import("./studio-preview-protocol").PreviewContext }
+export type StudioDocument = { theme?: import("./studio-design").StudioTheme; studio: StudioContent; manifest: StudioManifest; hidden_paths: string[]; revision: number; preview: boolean; preview_context?: import("./studio-preview-protocol").PreviewContext }
 export const studioFonts: Record<string, string> = { sans: 'Arial, Tahoma, sans-serif', serif: 'Georgia, Tahoma, serif', tahoma: 'Tahoma, Arial, sans-serif' }
 export function studioStyles(content?: StudioContent | null): Record<string, string> {
   return Object.fromEntries(Object.entries(content?.typography || {}).filter(([role,font]) => ['heading','subheading','description','body','button'].includes(role) && studioFonts[font]).map(([role,font])=>['--studio-font-'+role,studioFonts[font]]))
