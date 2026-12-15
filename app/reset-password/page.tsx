@@ -1,15 +1,16 @@
 "use client"
 
 import type React from "react"
-import { Suspense, useMemo, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { PasswordInput } from "@/components/ui/password-input"
 import { api } from "@/lib/api"
+import { useAuth } from "@/contexts/AuthContext"
 import { CheckCircle2, Loader2, Lock } from "lucide-react"
 import { trackEvent } from "@/lib/store-analytics"
 
@@ -17,8 +18,15 @@ export const dynamic = "force-dynamic"
 
 function ResetPasswordForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const token = useMemo(() => searchParams.get("token") ?? "", [searchParams])
+  const { logout } = useAuth()
+  const [token, setToken] = useState("")
+  const initialized = useRef(false)
+  useEffect(() => {
+    if (initialized.current) return
+    initialized.current = true
+    setToken(new URLSearchParams(location.hash.slice(1)).get("token") || new URL(location.href).searchParams.get("token") || "")
+    history.replaceState(null, "", location.pathname)
+  }, [])
 
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -35,8 +43,8 @@ function ResetPasswordForm() {
       return
     }
 
-    if (newPassword.length < 6) {
-      setError("Password must contain at least 6 characters.")
+    if (newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72) {
+      setError("Password must contain 8 characters minimum and 72 UTF-8 bytes maximum.")
       return
     }
 
@@ -48,6 +56,8 @@ function ResetPasswordForm() {
     setIsSubmitting(true)
     try {
       await api.resetPassword(token, newPassword)
+      logout()
+      setToken("")
       trackEvent("button_clicked", {
         metadata: {
           action: "password_reset_completed",
@@ -77,7 +87,7 @@ function ResetPasswordForm() {
             {success ? <CheckCircle2 className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
           </div>
           <CardTitle className="font-playfair text-2xl text-accent">
-            {success ? "Password updated" : "Reset password"}
+            {success ? "Password updated — please sign in again" : "Reset password"}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -106,7 +116,7 @@ function ResetPasswordForm() {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   className="border-input bg-background text-foreground placeholder:text-muted-foreground"
-                  minLength={6}
+                  minLength={8}
                   required
                 />
               </div>
@@ -119,7 +129,7 @@ function ResetPasswordForm() {
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   className="border-input bg-background text-foreground placeholder:text-muted-foreground"
-                  minLength={6}
+                  minLength={8}
                   required
                 />
               </div>

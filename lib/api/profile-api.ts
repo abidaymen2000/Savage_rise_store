@@ -3,6 +3,9 @@ import { withApiErrors } from "./api-error"
 import type { Order, PasswordChange, Review, User } from "@/types/api"
 
 export const profileApi = {
+  async changeEmail(newEmail: string, currentPassword: string): Promise<void> {
+    await withApiErrors(ProfileService.changeEmailProfileChangeEmailPost({ requestBody: { new_email: newEmail.trim(), current_password: currentPassword } }))
+  },
   async getProfile(): Promise<User> {
     return (await withApiErrors(ProfileService.readProfileProfileMeGet())) as UserOut as User
   },

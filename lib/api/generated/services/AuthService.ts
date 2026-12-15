@@ -6,21 +6,20 @@ import type { Body_login_token_auth_token_post } from '../models/Body_login_toke
 import type { PasswordReset } from '../models/PasswordReset';
 import type { PasswordResetRequest } from '../models/PasswordResetRequest';
 import type { UserCreate } from '../models/UserCreate';
-import type { UserOut } from '../models/UserOut';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class AuthService {
     /**
      * Creer un compte et envoyer un email de verification
-     * @returns UserOut Successful Response
+     * @returns object Generic accepted response
      * @throws ApiError
      */
     public static signupAuthSignupPost({
         requestBody,
     }: {
         requestBody: UserCreate,
-    }): CancelablePromise<UserOut> {
+    }): CancelablePromise<{ message: string }> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/auth/signup',
@@ -56,17 +55,16 @@ export class AuthService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public static verifyEmailAuthVerifyEmailGet({
+    public static verifyEmailAuthVerifyEmailPost({
         token,
     }: {
         token: string,
     }): CancelablePromise<any> {
         return __request(OpenAPI, {
-            method: 'GET',
+            method: 'POST',
             url: '/auth/verify-email',
-            query: {
-                'token': token,
-            },
+            body: { token },
+            mediaType: 'application/json',
             errors: {
                 422: `Validation Error`,
             },

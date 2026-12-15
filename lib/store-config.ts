@@ -13,7 +13,7 @@ let hasLoggedStoreConfigFailure = false
 export const getStoreConfig = cache(async (): Promise<StoreConfigResult> => {
   try {
     return {
-      config: declaredStoreConfig(await api.getStoreConfig(), { engine: "custom", domain: getStorefrontHeaders()["X-Store-Domain"] }),
+      config: declaredStoreConfig(await api.getStoreConfig(), { engine: "custom", templateId: "savage-rise", domain: getStorefrontHeaders()["X-Store-Domain"] }),
       unavailable: false,
     }
   } catch (error) {

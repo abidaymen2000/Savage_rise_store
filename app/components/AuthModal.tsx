@@ -77,8 +77,8 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
       return
     }
 
-    if (signupForm.password.length < 6) {
-      setError("Password must contain at least 6 characters")
+    if (signupForm.password.length < 8 || new TextEncoder().encode(signupForm.password).length > 72) {
+      setError("Password must contain at least 8 characters and at most 72 UTF-8 bytes")
       setIsLoading(false)
       return
     }
@@ -94,7 +94,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
           method: "email",
         },
       })
-      setSuccess("Account created successfully. Check your email to activate your account.")
+      setSuccess("If this request can be completed, check your email for the next step.")
       // 🔒 On garde l'email (et même le nom si tu veux), on vide juste les mdp
       setSignupForm(prev => ({
         ...prev,
@@ -104,7 +104,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
       // (optionnel) rester sur l’onglet signup
       // setActiveTab("signup")
     } catch (err) {
-      setError("Account creation failed. This email may already be in use.")
+      setError("Unable to complete the request. Please try again later.")
     } finally {
       setIsLoading(false)
     }
@@ -311,7 +311,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
                     onChange={(e) => setSignupForm((prev) => ({ ...prev, password: e.target.value }))}
                     className="pl-10 bg-card border-input text-card-foreground placeholder:text-muted-foreground placeholder:opacity-70"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
               </div>
@@ -327,7 +327,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
                     onChange={(e) => setSignupForm((prev) => ({ ...prev, confirmPassword: e.target.value }))}
                     className="pl-10 bg-card border-input text-card-foreground placeholder:text-muted-foreground placeholder:opacity-70"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
               </div>

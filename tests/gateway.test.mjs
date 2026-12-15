@@ -144,23 +144,14 @@ test("standalone CMS SSR and browser requests use Core with public store selecti
   }
 })
 
-test("verification navigation relays store context and accepts only the store auth redirect", async () => {
+test("legacy GET verification refuses to consume tokens or return bearer redirects", async () => {
   const { GET } = await import("../app/api/auth/verify-email/route.ts")
   const original = globalThis.fetch
   try {
-    globalThis.fetch = async (url, init) => {
-      assert.equal(String(url), `${coreBase}/auth/verify-email?token=fixture`)
-      assert.equal(init.headers["X-Store-Domain"], "savagerise.com")
-      assert.equal(init.redirect, "manual")
-      return new Response(null, { status: 302, headers: { Location: "https://savagerise.com/verify-success?access_token=fixture" } })
-    }
+    globalThis.fetch = async () => { throw new Error("GET must not contact Core") }
     const response = await GET(new Request("http://localhost:3000/api/auth/verify-email?token=fixture"))
-    assert.equal(response.status, 303)
-    assert.equal(response.headers.get("location"), "http://localhost:3000/verify-success?access_token=fixture")
-    for (const target of ["https://chaussuretanit.com/verify-success", "https://evil.invalid/verify-success", "https://savagerise.com/admin"]) {
-      globalThis.fetch = async () => new Response(null, { status: 302, headers: { Location: target } })
-      assert.equal((await GET(new Request("http://localhost:3000/api/auth/verify-email?token=fixture"))).headers.get("location"),
-        "http://localhost:3000/email-verification-failed")
-    }
+    assert.equal(response.status, 410)
+    assert.equal(response.headers.get("location"), null)
+    assert.equal(response.headers.get("cache-control"), "no-store")
   } finally { globalThis.fetch = original }
 })

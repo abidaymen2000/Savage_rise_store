@@ -21,7 +21,7 @@ import Cart from "./Cart"
 import AuthModal from "./AuthModal"
 import ThemeToggle from "./ThemeToggle"
 import { useStudio } from "@/components/studio-runtime"
-import { hiddenPath } from "@/lib/studio-contract"
+import { hiddenPath, announcementMessages } from "@/lib/studio-contract"
 import { useAuth } from "@/contexts/AuthContext"
 import { api } from "@/lib/api"
 import { useStoreConfig } from "@/contexts/StoreConfigContext"
@@ -79,7 +79,7 @@ export default function Header({
   const [showAuthModal, setShowAuthModal] = useState(false)
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
   const mobileMenuPanelRef = useRef<HTMLDivElement>(null)
-  const {hidden} = useStudio()
+  const {hidden, content: studioContent} = useStudio()
   const visible = (items: StoreNavigationPublicItem[]): StoreNavigationPublicItem[] => items.filter(item => {
     const destination = resolveNavigationHref(item.destination, item.open_in_new_tab)
     return !destination || destination.isExternal || !hiddenPath(destination.href, hidden)
@@ -91,6 +91,7 @@ export default function Header({
   const { config } = useStoreConfig()
   const pathname = usePathname()
   const content = getStorefrontContent()
+  const announcements = announcementMessages(studioContent?.announcement, content.announcement)
   const storeName = getStoreDisplayName(config)
   const logoUrl = config.logo_url || undefined
   const logoAlt = config.branding?.logo_alt || storeName
@@ -154,10 +155,10 @@ export default function Header({
   return (
     <>
       <div className="store-header fixed top-0 z-50 w-full">
-        <div className="store-announcement border-b border-border px-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em]">
-          <span className="hidden sm:inline">{content.announcement.join(" · ")}</span>
-          <span className="sm:hidden">{content.announcement[0]}</span>
-        </div>
+        {announcements.length > 0 && <div className="store-announcement border-b border-border px-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em]">
+          <span className="hidden sm:inline">{announcements.join(" · ")}</span>
+          <span className="sm:hidden">{announcements[0]}</span>
+        </div>}
         <header className="w-full border-b border-border">
           <div className="store-container">
             <div className="flex h-16 items-center justify-between gap-3">

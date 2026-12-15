@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation'
 import { trackEvent } from '@/lib/store-analytics'
 
 export default function ChangePasswordPage() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isLoading: authLoading, logout } = useAuth()
   const { toast } = useToast()
   const router = useRouter()
 
@@ -50,7 +50,7 @@ export default function ChangePasswordPage() {
       await api.changePassword(passwordData.current_password, passwordData.new_password)
       toast({
         title: 'Success',
-        description: 'Your password has been updated successfully.',
+        description: 'Your password has been updated. Please sign in again.',
       })
       setCurrentPassword('')
       setNewPassword('')
@@ -60,7 +60,8 @@ export default function ChangePasswordPage() {
           action: "password_changed",
         },
       })
-      router.push('/profile')
+      logout()
+      router.push('/')
     } catch (err: any) {
       trackEvent("button_clicked", {
         metadata: {
@@ -119,6 +120,8 @@ export default function ChangePasswordPage() {
                 <Label htmlFor="newPassword" className="text-foreground">New password</Label>
                 <PasswordInput
                   id="newPassword"
+                  minLength={8}
+                  maxLength={72}
                   placeholder="Enter new password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}

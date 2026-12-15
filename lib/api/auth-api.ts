@@ -1,15 +1,11 @@
-import { AuthService, type Token, type UserOut } from "./api-client"
+import { AuthService, type Token } from "./api-client"
 import { withApiErrors } from "./api-error"
-import type { AuthTokens, PasswordReset, PasswordResetRequest, User, UserCreate } from "@/types/api"
-
-function userOut(user: UserOut): User {
-  return user as User
-}
+import type { AuthTokens, PasswordReset, PasswordResetRequest, UserCreate } from "@/types/api"
 
 export const authApi = {
-  async signup(email: string, password: string, full_name: string): Promise<User> {
+  async signup(email: string, password: string, full_name: string): Promise<void> {
     const requestBody: UserCreate = { email, password, full_name }
-    return userOut(await withApiErrors(AuthService.signupAuthSignupPost({ requestBody })))
+    await withApiErrors(AuthService.signupAuthSignupPost({ requestBody }))
   },
 
   async login(email: string, password: string): Promise<AuthTokens> {
@@ -17,8 +13,8 @@ export const authApi = {
     return token as Token as AuthTokens
   },
 
-  async verifyEmail(token: string): Promise<void> {
-    await withApiErrors(AuthService.verifyEmailAuthVerifyEmailGet({ token }))
+  async verifyEmail(token: string): Promise<AuthTokens> {
+    return await withApiErrors(AuthService.verifyEmailAuthVerifyEmailPost({ token })) as AuthTokens
   },
 
   async forgotPassword(email: string): Promise<void> {

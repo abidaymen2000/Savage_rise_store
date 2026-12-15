@@ -11,6 +11,9 @@ import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class ProfileService {
+    public static changeEmailProfileChangeEmailPost({ requestBody }: { requestBody: { new_email: string; current_password: string } }): CancelablePromise<{ message: string }> {
+        return __request(OpenAPI, { method: 'POST', url: '/profile/change-email', body: requestBody, mediaType: 'application/json' });
+    }
     /**
      * Recuperer le profil de l'utilisateur connecte
      * @returns UserOut Successful Response

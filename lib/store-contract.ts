@@ -3,6 +3,7 @@ import type { PublicStoreConfig } from "@/lib/api/generated"
 export type DeclaredStoreConfig = PublicStoreConfig & {
   store_id: string
   frontend_type: "standard" | "custom"
+  template_id?: string | null
   configuration_source: "platform"
   configuration_error?: string | null
   store_domain_revision: number
@@ -11,7 +12,7 @@ export type DeclaredStoreConfig = PublicStoreConfig & {
 }
 
 /** Reject partial/old responses; absence is never interpreted as standard. */
-export function declaredStoreConfig(value: unknown, expected?: { storeId?: string; engine?: "standard" | "custom"; domain?: string }): DeclaredStoreConfig {
+export function declaredStoreConfig(value: unknown, expected?: { storeId?: string; engine?: "standard" | "custom"; domain?: string; templateId?: string }): DeclaredStoreConfig {
   const config = value as DeclaredStoreConfig | null
   if (!config || config.configuration_source !== "platform" || config.configuration_error ||
       !["standard", "custom"].includes(config.frontend_type) || !/^s_[a-f0-9]{16}$/.test(config.store_id || "") ||
@@ -19,7 +20,8 @@ export function declaredStoreConfig(value: unknown, expected?: { storeId?: strin
       !/^[A-Z]{3}$/.test(config.default_currency || "") || !Object.hasOwn(config, "domain")) {
     throw new Error("The store configuration has not been confirmed by Platform.")
   }
-  if ((expected?.storeId && config.store_id !== expected.storeId) || (expected?.engine && config.frontend_type !== expected.engine)) {
+  if ((expected?.storeId && config.store_id !== expected.storeId) || (expected?.engine && config.frontend_type !== expected.engine) ||
+      (expected?.templateId && config.template_id !== undefined && config.template_id !== expected.templateId)) {
     throw new Error("This address no longer matches this storefront.")
   }
   if (config.frontend_type === "standard") {

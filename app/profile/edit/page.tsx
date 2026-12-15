@@ -20,6 +20,7 @@ export default function EditProfilePage() {
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,13 +47,15 @@ export default function EditProfilePage() {
     try {
       const updatedData: UserUpdate = {
         full_name: fullName,
-        email: email,
       }
+      const emailChanged = email.trim() !== user.email
+      if (emailChanged) await api.changeEmail(email, currentPassword)
       await api.updateProfile(updatedData)
+      setCurrentPassword('')
       await refreshUser() // Refresh user data in context
       toast({
         title: 'Success',
-        description: 'Your profile has been updated successfully.',
+        description: emailChanged ? 'If this address can be used, check its inbox to verify it. Your current email remains unchanged until verification.' : 'Your profile has been updated successfully.',
       })
       trackEvent("button_clicked", {
         metadata: {
@@ -127,6 +130,7 @@ export default function EditProfilePage() {
                   required
                 />
               </div>
+              {email.trim() !== user.email && <div><Label htmlFor="emailPassword">Current password to change email</Label><Input id="emailPassword" type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required /><p className="text-sm text-muted-foreground">Verify the new address before it replaces your current email. Verification signs out your other sessions in this store.</p></div>}
               {error && <p className="text-red-500 text-sm">{error}</p>}
               <div className="flex gap-4">
                 <Button type="submit" className="bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
